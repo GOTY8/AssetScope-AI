@@ -1,0 +1,6 @@
+aws_account_id,region,group_id,group_name,vpc_id,group_description,protocol,from_port,to_port,source,source_type,rule_description
+111122223333,ap-northeast-2,sg-0000000000000000a,web-sg,vpc-demo,web servers,tcp,443,443,0.0.0.0/0,ipv4,https from internet
+111122223333,ap-northeast-2,sg-0000000000000000a,web-sg,vpc-demo,web servers,tcp,22,22,10.0.0.0/8,ipv4,ssh from office
+111122223333,ap-northeast-2,sg-0000000000000000b,db-sg,vpc-demo,database,tcp,3306,3306,sg-0000000000000000a,security_group,mysql from web
+111122223333,ap-northeast-2,sg-0000000000000000c,unused-sg,vpc-demo,old practice group,,,,,,
+111122223333,ap-northeast-1,sg-0000000000000000d,tokyo-sg,vpc-demo-tokyo,tokyo group,tcp,80,80,0.0.0.0/0,ipv4,

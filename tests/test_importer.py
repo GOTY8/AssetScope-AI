@@ -114,12 +114,14 @@ def test_10_excel_without_key_columns_is_rejected(conn):
 
 # ================================================================ C. 분류 규칙: AWS CSV
 def test_11_aws_round1_classification(after_v1):
-    """케이스 11: 1회차 수집은 동일 1, 변경 1(IP), 확인 필요 2, 신규 1. 안 보임 후보는 AS-004, AS-005."""
+    """케이스 11: 1회차 수집은 변경 2, 확인 필요 2, 신규 1. 안 보임 후보는 AS-004, AS-005.
+    (2단계 D1부터 AS-001도 "변경": 서버 상태·VPC·서브넷이 처음 채워지기 때문. 이름·IP는 같음)"""
     proposals, not_seen = importer.classify_aws(read_fixture("aws_round1.csv"), db.load_assets(after_v1))
-    assert [p["status"] for p in proposals] == [STATUS_SAME, STATUS_CHANGE, STATUS_CHECK, STATUS_CHECK, STATUS_NEW]
+    assert [p["status"] for p in proposals] == [STATUS_CHANGE, STATUS_CHANGE, STATUS_CHECK, STATUS_CHECK, STATUS_NEW]
     assert proposals[0]["asset_id"] == "AS-001"
+    assert proposals[0]["changes"] == {"state": ("", "running"), "vpc_id": ("", "vpc-demo"), "subnet_id": ("", "subnet-demo")}
     assert proposals[1]["asset_id"] == "AS-002"
-    assert proposals[1]["changes"] == {"private_ip": ("10.0.1.20", "10.0.1.21")}
+    assert proposals[1]["changes"]["private_ip"] == ("10.0.1.20", "10.0.1.21")
     assert proposals[4]["new_values"]["name"] == "batch-02"
     assert sorted(a["asset_id"] for a in not_seen) == ["AS-004", "AS-005"]
 

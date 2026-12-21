@@ -1,0 +1,3 @@
+aws_account_id,region,eni_id,instance_id,status,private_ip,public_ip,subnet_id,vpc_id,security_group_ids,description
+111122223333,ap-northeast-2,eni-00000000000000101,i-00000000000000101,in-use,10.0.1.110,203.0.113.10,subnet-demo-a,vpc-demo,sg-0000000000000000a,
+111122223333,ap-northeast-2,eni-00000000000000102,i-00000000000000102,in-use,10.0.1.120,,subnet-demo-a,vpc-demo,sg-0000000000000000a;sg-0000000000000000b,

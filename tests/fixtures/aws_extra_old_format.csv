@@ -1,0 +1,3 @@
+aws_account_id,region,resource_type,instance_id,name,private_ip
+111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000101,web-11,10.0.1.110
+111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000102,api-11,10.0.1.120

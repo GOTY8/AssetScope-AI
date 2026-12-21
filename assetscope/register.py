@@ -3,10 +3,11 @@
 - 사용자가 고른 제안만 한 번에 반영하고, 반영 직전 DB를 백업하며, 모든 변경을 audit 표에 남깁니다.
 - AWS나 원본 파일은 절대 변경하지 않습니다.
 """
+import json
 import sqlite3
 
-from . import db
-from .fields import ASSET_FIELDS, IDENTITY, LABELS, MGMT, STATUS_CHANGE, STATUS_NEW, STATUS_SAME, TECH
+from . import db, network as net
+from .fields import ASSET_FIELDS, AWS_EXTRA, IDENTITY, LABELS, MGMT, STATUS_CHANGE, STATUS_NEW, STATUS_SAME, TECH
 from .importer import excel_fields_for, v
 
 
@@ -38,13 +39,15 @@ def count_decisions(decisions):
 
 
 # ---------------------------------------------------------------- 반영
-def apply_batch(conn, source, filename, rows_in_file, decisions, not_seen=None, backup_dir=None):
+def apply_batch(conn, source, filename, rows_in_file, decisions, not_seen=None, backup_dir=None, network=None):
     """사용자가 고른 항목만 한 번에 반영합니다. 중간에 오류가 나면 전부 취소됩니다.
 
     decisions: [{"proposal": 제안, "action": "update"|"new"|"link", "target": 연결할 자산 ID}]
     source: "EXCEL" 또는 "AWS"
     not_seen: (AWS만) 이번 수집에서 안 보인 자산 목록 → '안 보임' 표시만 함
     backup_dir: 백업 폴더 (기본: 연결된 DB 파일 옆의 backup 폴더)
+    network: (AWS만) 함께 올린 네트워크 파일. {"files": [(종류, 표)], "scopes": {(계정, 리전), ...}}
+             scopes 범위의 네트워크 표를 이 파일들의 내용으로 통째로 교체합니다. (network.replace_scope)
     """
     backup_file = db.backup_db(db.db_file_of(conn), backup_dir)  # 실제로 연결된 DB를 백업
     ts = db.now_iso()
@@ -65,8 +68,13 @@ def apply_batch(conn, source, filename, rows_in_file, decisions, not_seen=None, 
             applied += 1
         if source == "AWS":
             _mark_not_seen(conn, batch_id, decisions, not_seen or [], filename, ts)
-        conn.execute("UPDATE import_batches SET applied_rows=? WHERE id=?", (applied, batch_id))
-    return {"batch_id": batch_id, "applied": applied, "backup_file": backup_file}
+        counts = {}
+        for kind, df in (network or {}).get("files", []):
+            for name, n in net.replace_scope(conn, kind, df, network["scopes"], batch_id, ts).items():
+                counts[name] = counts.get(name, 0) + n
+        conn.execute("UPDATE import_batches SET applied_rows=?, network_counts=? WHERE id=?",
+                     (applied, json.dumps(counts, ensure_ascii=False) if counts else "", batch_id))
+    return {"batch_id": batch_id, "applied": applied, "backup_file": backup_file, "network_counts": counts}
 
 
 def _apply_new(conn, batch_id, p, source, filename, ts, used):
@@ -155,6 +163,9 @@ def _link_changes(before, p, source):
                 out[f] = nv[f]
         for f in TECH:
             if nv.get(f) and nv[f] != v(before, f):
+                out[f] = nv[f]
+        for f in AWS_EXTRA:  # 파일에 있던 열만 들어 있음. 빈 칸도 반영
+            if f in nv and nv[f] != v(before, f):
                 out[f] = nv[f]
     else:
         fields, _ = excel_fields_for(before)
