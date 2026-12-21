@@ -11,7 +11,7 @@ round1의 보안그룹 규칙 파일에만 도쿄 리전(ap-northeast-1) 보안�
 import json
 
 import pytest
-from conftest import read_fixture
+from conftest import read_fixture, read_text
 
 from assetscope import db, importer, network, register
 from assetscope.fields import STATUS_CHANGE, STATUS_CHECK, STATUS_NEW, STATUS_SAME
@@ -124,3 +124,19 @@ def test_44_file_checks(conn):
         with db.transaction(conn):
             network.replace_scope(conn, "security_group_rules", sg, {SEOUL}, None, db.now_iso())
     assert count(conn, "security_groups") == 0
+
+
+def test_51_uploaded_files_are_sorted_by_kind():
+    """케이스 51: 함께 올린 파일을 서버·네트워크로 나누고, 교체 범위는 모든 파일의 계정+리전입니다.
+    서버 파일이 두 개이거나 같은 종류가 겹치거나 알 수 없는 파일이면 거부합니다."""
+    named = [(n, read_fixture(n)) for n in ["aws_extra_round2.csv"] + ROUND2]
+    server, files, scopes = network.sort_aws_files(named)
+    assert server[0] == "aws_extra_round2.csv"
+    assert sorted(k for k, _, _ in files) == ["elastic_ips", "network_interfaces", "security_group_rules"]
+    assert scopes == {SEOUL}  # 고정 IP 파일은 비어 있어도, 다른 파일에서 범위를 알아냄
+    with pytest.raises(ValueError, match="서버 파일이 두 개"):
+        network.sort_aws_files(named + [("copy.csv", named[0][1])])
+    with pytest.raises(ValueError, match="두 개입니다"):
+        network.sort_aws_files(named + [("copy.csv", named[1][1])])
+    with pytest.raises(ValueError, match="서버 파일도 네트워크 파일도"):
+        network.sort_aws_files([("memo.csv", read_text("title,memo\nnote,hello\n"))])

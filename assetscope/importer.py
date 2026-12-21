@@ -95,6 +95,25 @@ def _changes(current, row, fields):
     return out
 
 
+def notable_changes(changes):
+    """보안 관점에서 사람이 꼭 봐야 할 AWS 변화. 화면에 경고로 보여 줄 이름 목록.
+    (인터넷 노출 판단·리포트는 3단계. 여기서는 '눈에 띄게 보여 주기'만 함)"""
+    out = []
+    if "public_ip" in changes and changes["public_ip"][1]:
+        out.append("공인 IP 생김" if not changes["public_ip"][0] else "공인 IP 바뀜")
+    if "security_group_ids" in changes:
+        out.append("보안그룹 바뀜")
+    return out
+
+
+def is_routine_aws_change(p):
+    """AWS가 보고하는 관측 정보(상태·VPC·서브넷·공인 IP 없어짐 등)만 바뀐 '변경'인지.
+    이런 항목은 한 줄씩 고르지 않고 자동으로 갱신하며, 변경 이력에는 그대로 남깁니다."""
+    ch = p["changes"]
+    return (p["status"] == STATUS_CHANGE and bool(ch) and all(f in AWS_EXTRA for f in ch)
+            and not notable_changes(ch))
+
+
 def group_by_status(proposals):
     """{상태: [제안, ...]} (신규·변경·동일·확인 필요 순서)"""
     return {s: [p for p in proposals if p["status"] == s] for s in STATUSES}
@@ -143,6 +162,8 @@ def _aws_known_proposal(n, cur, row, present=()):
             ch[f] = (v(cur, f), new)
     st = STATUS_CHANGE if ch else STATUS_SAME
     note = "AWS 정보 변경" if ch else ("AWS에서 다시 확인됨" if v(cur, "aws_missing_since") else "")
+    if notable_changes(ch):
+        note = "⚠ " + ", ".join(notable_changes(ch)) + " / " + note
     return _proposal(n, st, cur["asset_id"], ch, note)
 
 

@@ -104,3 +104,24 @@ def test_38_link_fills_extra_fields_from_aws(conn):
     import_aws(conn, "aws_extra_round1.csv")  # 첫 번째 후보(AS-001)에 연결
     a = db.asset_dict(conn, "AS-001")
     assert (a["instance_id"], a["public_ip"], a["state"]) == (WEB, "203.0.113.10", "running")
+
+
+def test_49_routine_and_notable_aws_changes(conn):
+    """케이스 49: 관측 정보만 바뀐 서버(중지, 공인 IP 없어짐)는 '자동 갱신' 대상이고,
+    공인 IP가 새로 생기거나 보안그룹이 바뀐 서버는 ⚠ 표시와 함께 사람이 보는 목록에 남습니다."""
+    import_aws(conn, "aws_extra_round1.csv")
+    web, api = classify(conn, "aws_extra_round2.csv")
+    assert importer.is_routine_aws_change(web)          # running→stopped, 공인 IP 없어짐
+    assert not importer.is_routine_aws_change(api)      # 공인 IP 생김
+    assert api["note"].startswith("⚠ 공인 IP 생김")
+    assert importer.notable_changes({"security_group_ids": ("sg-a", "sg-a;sg-b")}) == ["보안그룹 바뀜"]
+    assert importer.notable_changes({"public_ip": ("203.0.113.1", "203.0.113.2")}) == ["공인 IP 바뀜"]
+
+
+def test_50_name_or_ip_change_is_never_routine(after_v1):
+    """케이스 50: 이름·사설 IP가 바뀌거나 처음 등록되는 서버는 자동 갱신 대상이 아닙니다.
+    (서버 상태 등이 처음 채워지기만 하는 서버는 자동 갱신 대상)"""
+    proposals, _ = importer.classify_aws(read_fixture("aws_round1.csv"), db.load_assets(after_v1))
+    routine = {p["asset_id"] for p in proposals if importer.is_routine_aws_change(p)}
+    assert routine == {"AS-001"}             # 상태·VPC·서브넷만 처음 채워짐
+    assert proposals[1]["asset_id"] == "AS-002" and "private_ip" in proposals[1]["changes"]

@@ -50,6 +50,32 @@ def detect_kind(df):
     return None
 
 
+def sort_aws_files(named):
+    """함께 올린 AWS 파일들을 서버 파일과 네트워크 파일로 나눕니다.
+
+    named: [(파일 이름, 표)]
+    돌려주는 값: (서버 파일 (이름, 표) 또는 None, [(종류, 이름, 표)], 교체 범위 {(계정, 리전)})
+    서버 파일이 두 개이거나, 같은 종류의 네트워크 파일이 두 개이거나, 알 수 없는 파일이 있으면 ValueError.
+    """
+    from .fields import AWS_REQUIRED
+    server, files, seen = None, [], {}
+    for name, df in named:
+        kind = detect_kind(df)
+        if kind is None:
+            if not set(AWS_REQUIRED) <= set(df.columns):
+                raise ValueError(f"{name}: 서버 파일도 네트워크 파일도 아닙니다. (열 이름을 확인해 주세요)")
+            if server is not None:
+                raise ValueError(f"서버 파일이 두 개입니다: {server[0]}, {name}")
+            server = (name, df)
+            continue
+        if kind in seen:
+            raise ValueError(f"{KINDS[kind]['label']} 파일이 두 개입니다: {seen[kind]}, {name}")
+        seen[kind] = name
+        files.append((kind, name, df))
+    scopes = set().union(*(scopes_of(df) for _, df in named)) if named else set()
+    return server, files, scopes
+
+
 def scopes_of(df):
     """파일에 나온 (계정, 리전) 범위 목록."""
     if df is None or df.empty or not set(SCOPE_COLS) <= set(df.columns):
