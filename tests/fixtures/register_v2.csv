@@ -1,0 +1,8 @@
+﻿asset_id,aws_account_id,region,resource_type,instance_id,name,private_ip,department,owner,service_name,criticality,software,software_version,lifecycle_status
+AS-001,111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000001,web-01,10.0.1.10,플랫폼운영,담당자A,웹 서비스,High,nginx,1.24,Active
+AS-002,111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000002,api-01-renamed,10.0.1.20,개발,담당자B,API 서비스,High,python,3.12,Active
+AS-003,111122223333,ap-northeast-2,AWS::EC2::Instance,,db-01,10.0.2.10,개발,,주문 DB,High,postgresql,16,Active
+AS-004,111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000004,batch-01,10.0.3.10,운영,담당자D,배치,Medium,,,Active
+AS-005,111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000005,legacy-01,10.0.4.10,운영,담당자E,레거시 웹,Low,apache,2.4,Active
+AS-006,111122223333,ap-northeast-1,AWS::EC2::Instance,i-00000000000000006,tokyo-01,10.1.1.11,개발,담당자F,해외 API,High,python,3.12,Active
+AS-008,111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000009,app-02,10.0.5.10,개발,담당자H,신규 API,Medium,python,3.13,Active
