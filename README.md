@@ -68,8 +68,14 @@ assetscope/                 핵심 로직 (화면 없음)
 scripts/
   collect_ec2_csv.py        AWS EC2 수집 스크립트 (실험용, 실제 AWS 수집 미검증 — 로드맵 참고)
 samples/                    체험용 가짜 데이터 (엑셀 자산대장, AWS 형식 CSV)
+tests/                      자동 테스트 (pytest)
+  fixtures/                 테스트 전용 가짜 데이터 (자산대장 CSV 2개, AWS 형식 CSV 2개)
+  test_importer.py          파일 읽기와 분류 규칙 테스트
+  test_register.py          반영·AWS 우선·안 보임·백업·전체 취소·화면 수정 테스트
 data/                       실제 DB·백업 (git에 올리지 않음, 실행 시 생성)
-requirements.txt            필요한 파이썬 패키지 목록
+requirements.txt            앱 실행에 필요한 파이썬 패키지 목록
+requirements-dev.txt        테스트까지 할 때 필요한 패키지 목록 (pytest 추가)
+pytest.ini                  테스트 실행 설정
 ```
 
 ## 6. 설치·실행 (Windows PowerShell)
@@ -93,10 +99,23 @@ py -m venv .venv
 1. "엑셀 자산대장"으로 `samples/sample_asset_register.xlsx` 가져오기 → 신규 자산 반영
 2. "AWS 수집 CSV"로 `samples/sample_aws_inventory.csv` 가져오기 → 변경·확인 필요·안 보임 항목 확인
 
+### 자동 테스트 실행
+
+핵심 규칙(분류, AWS 우선, 빈 칸 유지, 안 보임 표시, 백업, 오류 시 전체 취소 등)을 27개 케이스, 28개 테스트로 확인합니다.
+테스트는 매번 새로 만드는 임시 DB만 사용하므로 `data/assetscope.db`는 바뀌지 않습니다.
+
+```powershell
+# 1. 테스트 도구 설치 (처음 한 번)
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+
+# 2. 테스트 실행 → 마지막 줄에 "28 passed"가 나오면 정상
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
 ## 7. 데이터 보호
 
 - 실제 DB와 백업은 `data/` 폴더에 저장되며 `.gitignore`로 저장소에서 제외됩니다.
-- `samples/`의 데이터는 AWS 문서용 예시 계정 번호(111122223333)와 사설 IP 대역을 사용한 가짜 데이터입니다.
+- `samples/`와 `tests/fixtures/`의 데이터는 AWS 문서용 예시 계정 번호(111122223333)와 사설 IP 대역을 사용한 가짜 데이터입니다.
 - 저장소에는 AWS 키 등 인증 정보가 없습니다.
 
 ## 8. 한계
@@ -105,12 +124,12 @@ py -m venv .venv
 - 다루는 자산 정보는 EC2 인스턴스 수준(계정, 리전, Instance ID, 이름, 사설 IP)입니다.
 - 1인 사용 로컬 도구입니다. 로그인·권한 관리가 없고, 저장소는 SQLite 파일 하나입니다.
 - 소프트웨어는 자산당 이름·버전 한 칸씩만 저장합니다.
-- 자동 테스트가 아직 없습니다.
+- 자동 테스트는 핵심 로직(`assetscope/`)만 다룹니다. 화면(`app.py`)과 엑셀(.xlsx) 파일 읽기는 자동 테스트 대상이 아니며 직접 확인합니다.
 - AI 기능은 아직 연동되어 있지 않습니다.
 
 ## 9. 로드맵
 
-1. **기반 정리와 GitHub 공개** — V4(DB 중심) 동작 확인, 간단한 자동 테스트, README 작성. 완성 전이라도 일찍 공개하고 조금씩 확장합니다. *(진행 중: 동작 확인·README 완료, 자동 테스트 예정)*
+1. **기반 정리와 GitHub 공개** — V4(DB 중심) 동작 확인, 간단한 자동 테스트, README 작성. 완성 전이라도 일찍 공개하고 조금씩 확장합니다. *(진행 중: 동작 확인·README·자동 테스트 완료)*
 2. **수집 범위는 좁게 확장** — EC2, Security Group, 네트워크 카드(ENI), 공인 IP까지만 다룹니다. "인터넷(0.0.0.0/0)에 열린 포트가 있는 자산"을 판단할 재료를 얻기 위해서입니다. RDS, S3, Lambda는 이후로 미룹니다. *(계획)*
 3. **누락 탐지 리포트** — 규칙으로 "담당자 없음, 서비스 미연결, 외부 노출인데 보안 검토 기록 없음, N일간 수집 안 됨" 같은 자산을 뽑아 보여줍니다. *(계획)*
 4. **CVE 영향도 분석** — 우선 CISA KEV(실제로 악용된 취약점 목록) 하나만 연결하고, 결과를 "영향 가능성 있음 / 추가 확인 필요 / 영향 없음 근거 확인" 세 가지로 표시합니다. *(계획)*
