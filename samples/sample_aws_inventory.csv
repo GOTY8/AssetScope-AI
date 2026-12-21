@@ -1,0 +1,6 @@
+﻿aws_account_id,region,resource_type,instance_id,name,private_ip,public_ip,instance_type,state,vpc_id,subnet_id,collected_at_utc
+111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000001,web-prod-01,10.0.1.10,,t3.micro,running,vpc-demo,subnet-demo,2026-12-20T00:00:00+00:00
+111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000002,api-prod-01,10.0.1.22,,t3.micro,running,vpc-demo,subnet-demo,2026-12-20T00:00:00+00:00
+111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000003,db-stage-01,10.0.2.30,,t3.micro,running,vpc-demo,subnet-demo,2026-12-20T00:00:00+00:00
+111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000004,batch-new-01,10.0.3.40,,t3.micro,running,vpc-demo,subnet-demo,2026-12-20T00:00:00+00:00
+111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000005,legacy-web,10.0.4.50,,t3.micro,running,vpc-demo,subnet-demo,2026-12-20T00:00:00+00:00

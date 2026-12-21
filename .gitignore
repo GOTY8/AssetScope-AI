@@ -1,0 +1,35 @@
+# ------------------------------------------------------------
+# AssetScope AI - git에 올리지 않을 파일 목록
+# ------------------------------------------------------------
+
+# 파이썬 가상환경 / 실행 중 자동 생성 파일
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# 실제 데이터: 자산대장 DB, 백업, 실제 AWS 수집 결과 (공개 금지)
+data/
+backup/
+*.db
+*.sqlite
+*.sqlite3
+aws_ec2_inventory*.csv
+
+# 비밀 정보 (AWS 키, 인증서, 환경변수, Streamlit 비밀 설정)
+.env
+.env.*
+.aws/
+*.pem
+*.key
+.streamlit/secrets.toml
+
+# 개인 문서 / 로그
+*.docx
+*.log
+
+# 편집기·운영체제가 만드는 파일
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
