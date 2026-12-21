@@ -88,7 +88,9 @@ def test_22_flag_is_cleared_and_logged_when_asset_reappears(after_round1):
     assert as004["aws_last_seen"] != ""
     assert asset(after_round1, "AS-008")["aws_last_seen"] != ""  # 자산대장에 먼저 등록된 뒤 처음 AWS에서 확인됨
     assert audit_rows(after_round1, "AS-004") == [
-        ("AS-004", "NEW"), ("AS-004", "AWS_NOT_SEEN"), ("AS-004", "AWS_SEEN_AGAIN")]
+        ("AS-004", "NEW"), ("AS-004", "AWS_NOT_SEEN"),
+        ("AS-004", "UPDATE"),  # 처음 AWS에서 확인되며 서버 상태·VPC·서브넷이 채워짐 (2단계 D1)
+        ("AS-004", "AWS_SEEN_AGAIN")]
     reason = after_round1.execute("SELECT reason FROM audit WHERE action='AWS_SEEN_AGAIN'").fetchone()[0]
     assert missing_since in reason
     # 처음부터 계속 보이던 자산에는 '다시 확인됨'이 남지 않음
@@ -100,7 +102,7 @@ def test_23_link_fills_or_replaces_instance_and_new_asset_gets_next_id(after_v1)
     """케이스 23: 연결하면 Instance ID를 채우거나(AS-003) 교체하고(AS-005),
     새 자산은 다음 번호(AS-007)를 받으며, 이력이 종류별로 남습니다."""
     result = import_aws(after_v1, "aws_round1.csv")
-    assert result["applied"] == 5  # 동일 1 + 변경 1 + 연결 2 + 신규 1
+    assert result["applied"] == 5  # 변경 2 + 연결 2 + 신규 1 (AS-001은 2단계 D1부터 서버 상태 등이 채워져 "변경")
 
     assert asset(after_v1, "AS-003")["instance_id"] == "i-00000000000000003"
     assert asset(after_v1, "AS-005")["instance_id"] == "i-00000000000000055"
@@ -109,7 +111,7 @@ def test_23_link_fills_or_replaces_instance_and_new_asset_gets_next_id(after_v1)
     batch_audit = after_v1.execute("SELECT asset_id, action FROM audit WHERE batch_id=? ORDER BY asset_id",
                                    (result["batch_id"],)).fetchall()
     assert [tuple(r) for r in batch_audit] == [
-        ("AS-002", "UPDATE"), ("AS-003", "LINK"), ("AS-004", "AWS_NOT_SEEN"), ("AS-005", "LINK"), ("AS-007", "NEW"),
+        ("AS-001", "UPDATE"), ("AS-002", "UPDATE"), ("AS-003", "LINK"), ("AS-004", "AWS_NOT_SEEN"), ("AS-005", "LINK"), ("AS-007", "NEW"),
     ]
 
 

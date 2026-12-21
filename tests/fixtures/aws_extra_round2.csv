@@ -1,0 +1,3 @@
+aws_account_id,region,resource_type,instance_id,name,private_ip,public_ip,instance_type,state,vpc_id,subnet_id,security_group_ids,collected_at_utc
+111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000101,web-11,10.0.1.110,,t3.micro,stopped,vpc-demo,subnet-demo-a,"sg-0000000000000000a, sg-0000000000000000b",2026-12-27T00:00:00+00:00
+111122223333,ap-northeast-2,AWS::EC2::Instance,i-00000000000000102,api-11,10.0.1.120,203.0.113.20,t3.micro,running,vpc-demo,subnet-demo-a,sg-0000000000000000a,2026-12-27T00:00:00+00:00

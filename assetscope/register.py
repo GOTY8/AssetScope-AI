@@ -6,7 +6,7 @@
 import sqlite3
 
 from . import db
-from .fields import ASSET_FIELDS, IDENTITY, LABELS, MGMT, STATUS_CHANGE, STATUS_NEW, STATUS_SAME, TECH
+from .fields import ASSET_FIELDS, AWS_EXTRA, IDENTITY, LABELS, MGMT, STATUS_CHANGE, STATUS_NEW, STATUS_SAME, TECH
 from .importer import excel_fields_for, v
 
 
@@ -155,6 +155,9 @@ def _link_changes(before, p, source):
                 out[f] = nv[f]
         for f in TECH:
             if nv.get(f) and nv[f] != v(before, f):
+                out[f] = nv[f]
+        for f in AWS_EXTRA:  # 파일에 있던 열만 들어 있음. 빈 칸도 반영
+            if f in nv and nv[f] != v(before, f):
                 out[f] = nv[f]
     else:
         fields, _ = excel_fields_for(before)
