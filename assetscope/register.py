@@ -104,6 +104,11 @@ def _apply_update(conn, batch_id, d, source, filename, ts):
     if visible_change or action == "link":
         db.write_audit(conn, batch_id, aid, "UPDATE" if action == "update" else "LINK", source,
                        f"{filename} {p['row_no']}번 줄", before, after)
+    if source == "AWS" and v(before, "aws_missing_since"):
+        # '안 보임'이었던 자산이 다시 수집됨 → 언제부터 안 보였는지와 함께 이력에 남김
+        db.write_audit(conn, batch_id, aid, "AWS_SEEN_AGAIN", source,
+                       f"{filename} {p['row_no']}번 줄: AWS에서 다시 확인됨 "
+                       f"(안 보임 표시 시작: {before['aws_missing_since']})", None, None)
     return True
 
 

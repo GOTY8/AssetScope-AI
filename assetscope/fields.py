@@ -40,4 +40,4 @@ LIFECYCLE_OPTIONS = ["Active", "Under Review", "Retired"]
 
 # 변경 이력 화면에 보여줄 작업 이름
 ACTION_LABELS = {"NEW": "신규 등록", "UPDATE": "변경", "LINK": "기존 자산에 연결", "MANUAL": "화면 수정",
-                 "AWS_NOT_SEEN": "AWS에서 안 보임"}
+                 "AWS_NOT_SEEN": "AWS에서 안 보임", "AWS_SEEN_AGAIN": "AWS에서 다시 확인됨"}
