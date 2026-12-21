@@ -1,6 +1,6 @@
 """AssetScope AI: AWS 조회 전용 수집 → CSV 4개. (로드맵 2단계 D3)
 
-실행(프로젝트 폴더에서): .\\.venv\\Scripts\\python.exe scripts\\collect_ec2_csv.py
+실행(프로젝트 폴더에서): .\\.venv\\Scripts\\python.exe scripts\\collect_aws_csv.py
 결과 폴더: data\\aws_collect_날짜_시각\\ 안에 CSV 4개
   servers.csv               서버(EC2) — 자산대장과 비교해 사람이 골라 반영
   security_group_rules.csv  보안그룹 인바운드 규칙 (규칙 하나당 한 줄, 규칙 없는 보안그룹도 한 줄)

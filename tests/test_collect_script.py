@@ -16,7 +16,7 @@ from assetscope import db, importer, network, register
 from assetscope.fields import STATUS_CHANGE, STATUS_NEW, STATUS_SAME
 
 _spec = importlib.util.spec_from_file_location(
-    "collect_ec2_csv", Path(__file__).resolve().parent.parent / "scripts" / "collect_ec2_csv.py")
+    "collect_aws_csv", Path(__file__).resolve().parent.parent / "scripts" / "collect_aws_csv.py")
 collect_script = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(collect_script)
 
