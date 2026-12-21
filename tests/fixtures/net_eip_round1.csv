@@ -1,0 +1,2 @@
+aws_account_id,region,allocation_id,public_ip,instance_id,eni_id,private_ip
+111122223333,ap-northeast-2,eipalloc-00000000000000001,203.0.113.50,,,
