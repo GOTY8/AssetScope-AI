@@ -1,0 +1,37 @@
+# PR을 올리거나 main이 바뀔 때마다 GitHub의 임시 Windows 컴퓨터에서 pytest를 실행합니다.
+# 합성 데이터와 임시 DB만 쓰며, AWS에 접속하지 않고 비밀 정보(secrets)도 쓰지 않습니다.
+name: 자동 테스트
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# 저장소를 읽기만 합니다
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      # 외부 도구는 내용이 몰래 바뀌지 않도록 버전 이름 대신 커밋 번호로 고정합니다
+      - name: 코드 내려받기
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Python 설치
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: 패키지 설치
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: 테스트 실행
+        run: python -m pytest -v
